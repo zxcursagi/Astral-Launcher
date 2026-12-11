@@ -1,20 +1,7 @@
-# ASTRAL Launcher 1.1
+# ASTRAL OS 2.0
 
-Нативный Android HOME launcher, вдохновлённый iOS 27 Liquid Glass. Не является iOS и не использует Apple assets. Android 8.0+ (API 26), Java 17, SDK 35, AGP 8.7.3, Gradle 8.9. Без сторонних runtime-библиотек, INTERNET, root и рекламы.
+Android home shell inspired by iOS Liquid Glass. Native Java, no root or internet permission. Existing application ID preserved.
 
-Возможности: страницы рабочего стола, поиск и библиотека, папки, избранное, скрытие приложений, Dock, часы, 20 палитр, 5 масок иконок, 4 режима иконок, импорт фото, настраиваемое стекло, сетка, жесты, лёгкий режим. Эффект стекла имитируется градиентами и прозрачностью, а не системным Apple refraction. Сторонние Android AppWidgets, профиль work, системные уведомления, экран блокировки и системные жесты недавних приложений не реализованы.
+Features: home screen, app library, folders, dock, themes, control center, live notification view (optional permission), media and charging island overlay (optional permissions), clock dashboard, Android home switcher and keyboard picker. Android retains its real lock screen, notification shade, system settings and security. Global overlay is event-driven and disabled by default. No notification history is stored. Actual device testing required.
 
-## Сборка
-
-GitHub Actions собирает debug APK с предустановленным SDK. Артефакт ASTRAL-Launcher-1.1-APK.
-
-После установки открыть приложение → ⚙ → Установить как главный экран. Вернуть прежний лаунчер можно в системных настройках Android.
-
-## Проверки на телефоне
-- Установка / выбор HOME, возврат по Home, перезапуск.
-- Запуск приложений, поиск, переключение страниц, папки, скрытие/возврат и Dock.
-- Все палитры и формы, размеры иконок, импорт фотографии, поворот экрана.
-- Проверка памяти и плавности на целевом телефоне, особенно после установки/удаления приложений.
-
-## 1.1 Dynamic Island
-Островок в верхней части рабочего стола и библиотеки: заряд и подключение питания, музыка (название, исполнитель, пауза/воспроизведение и предыдущий/следующий трек), таймер, раскрытие по касанию, ширина и переключатели. Музыкальные сессии доступны после явного системного разрешения на доступ к уведомлениям; содержимое уведомлений не сохраняется, передачи в сеть нет. Слушатели и обновление UI останавливаются при уходе с рабочего стола. Таймер не является системным будильником: завершение показывается при активном лаунчере или возвращении. Нет наложения поверх других приложений, системных звонков и Live Activities. Режим минимальной нагрузки отключает островок. Версия 1.1 не проверена на устройстве.
+Build with GitHub Actions or Gradle 8.9 and SDK 35.
