@@ -43,7 +43,7 @@ final class OsPanels {
     void control(){
         LinearLayout b=column();b.addView(title("Пункт управления",25));b.addView(caption("ASTRAL OS  •  Системные функции Android"));
         LinearLayout r=row();tile(r,"Wi-Fi / Интернет",()->open(Build.VERSION.SDK_INT>=29?Settings.Panel.ACTION_INTERNET_CONNECTIVITY:Settings.ACTION_WIFI_SETTINGS));tile(r,"Bluetooth",()->open(Settings.ACTION_BLUETOOTH_SETTINGS));b.addView(r);
-        r=row();tile(r,"Авиарежим",()->open(Settings.ACTION_AIRPLANE_MODE_SETTINGS));tile(r,"Не беспокоить",()->open(Settings.ACTION_ZEN_MODE_SETTINGS));b.addView(r);
+        r=row();tile(r,"Авиарежим",()->open(Settings.ACTION_AIRPLANE_MODE_SETTINGS));tile(r,"Не беспокоить",()->open("android.settings.ZEN_MODE_SETTINGS"));b.addView(r);
         section(b,"Звук и экран");
         AudioManager audio=h.getSystemService(AudioManager.class);
         if(audio!=null){SeekBar volume=new SeekBar(h);volume.setMax(audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC));volume.setProgress(audio.getStreamVolume(AudioManager.STREAM_MUSIC));b.addView(caption("Громкость мультимедиа"));b.addView(volume);volume.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){public void onStartTrackingTouch(SeekBar x){} public void onStopTrackingTouch(SeekBar x){}public void onProgressChanged(SeekBar x,int v,boolean user){if(user)try{audio.setStreamVolume(AudioManager.STREAM_MUSIC,v,0);}catch(RuntimeException e){h.toast("Громкость ограничена системой");}}});}

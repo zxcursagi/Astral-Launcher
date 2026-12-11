@@ -1,6 +1,7 @@
 package com.astral.launcher;
 
 import android.app.Notification;
+import android.app.KeyguardManager;
 import android.content.*;
 import android.graphics.Color;
 import android.graphics.PixelFormat;
@@ -37,13 +38,13 @@ public final class IslandAccess extends NotificationListenerService {
     };
     final MediaSessionManager.OnActiveSessionsChangedListener sessions=this::select;
     final BroadcastReceiver battery=new BroadcastReceiver(){public void onReceive(Context c,Intent i){
-        if(!Intent.ACTION_BATTERY_CHANGED.equals(i.getAction()))return;
+        if(Intent.ACTION_SCREEN_OFF.equals(i.getAction())||Intent.ACTION_USER_PRESENT.equals(i.getAction())){render();return;}if(!Intent.ACTION_BATTERY_CHANGED.equals(i.getAction()))return;
         int a=i.getIntExtra(BatteryManager.EXTRA_LEVEL,-1),b=i.getIntExtra(BatteryManager.EXTRA_SCALE,100);
         level=a<0||b<=0?-1:a*100/b;boolean now=i.getIntExtra(BatteryManager.EXTRA_PLUGGED,0)!=0;
         if(now&&!charging)chargeUntil=SystemClock.elapsedRealtime()+5000;
         charging=now;render();
     }};
-    static void setHomeVisible(boolean v){homeVisible=v;IslandAccess s=current;if(s!=null)s.ui.post(s::render);}
+    static void setHomeVisible(boolean v){homeVisible=v;IslandAccess s=current;if(s!=null)s.ui.post(s::sync);}
     @Override public void onListenerConnected(){super.onListenerConnected();current=this;connected=true;p=getSharedPreferences("astral_home",MODE_PRIVATE);p.registerOnSharedPreferenceChangeListener(prefsListener);wm=getSystemService(WindowManager.class);manager=getSystemService(MediaSessionManager.class);sync();}
     @Override public void onListenerDisconnected(){shutdown();super.onListenerDisconnected();}
     @Override public void onDestroy(){shutdown();super.onDestroy();}
@@ -51,7 +52,7 @@ public final class IslandAccess extends NotificationListenerService {
     StatusBarNotification[] snapshot(){try{StatusBarNotification[] a=getActiveNotifications();return a==null?new StatusBarNotification[0]:a;}catch(RuntimeException e){return new StatusBarNotification[0];}}
     boolean enabled(){return connected&&p!=null&&p.getBoolean("global_island",false)&&Settings.canDrawOverlays(this);}
     void sync(){if(!enabled()){stopEvents();remove();return;}
-        if(!registered){registered=true;IntentFilter f=new IntentFilter(Intent.ACTION_BATTERY_CHANGED);try{if(Build.VERSION.SDK_INT>=33)registerReceiver(battery,f,Context.RECEIVER_EXPORTED);else registerReceiver(battery,f);}catch(RuntimeException e){registered=false;}}
+        if(!registered){registered=true;IntentFilter f=new IntentFilter(Intent.ACTION_BATTERY_CHANGED);f.addAction(Intent.ACTION_SCREEN_OFF);f.addAction(Intent.ACTION_USER_PRESENT);try{if(Build.VERSION.SDK_INT>=33)registerReceiver(battery,f,Context.RECEIVER_EXPORTED);else registerReceiver(battery,f);}catch(RuntimeException e){registered=false;}}
         if(manager!=null){try{ComponentName c=new ComponentName(this,IslandAccess.class);if(!sessionListening){manager.addOnActiveSessionsChangedListener(sessions,c,ui);sessionListening=true;}select(manager.getActiveSessions(c));}catch(RuntimeException e){select(Collections.emptyList());}}
         render();
     }
@@ -69,7 +70,7 @@ public final class IslandAccess extends NotificationListenerService {
         try{wm.addView(panel,w);}catch(RuntimeException e){panel=null;}
     }
     void remove(){if(panel!=null){try{wm.removeViewImmediate(panel);}catch(RuntimeException ignored){}panel=null;}expanded=false;}
-    void render(){ui.removeCallbacks(refresh);if(!enabled()||homeVisible){remove();return;}boolean music=p.getBoolean("island_media",true)&&playing(media);boolean charge=p.getBoolean("island_charge",true)&&charging&&SystemClock.elapsedRealtime()<chargeUntil;
+    void render(){ui.removeCallbacks(refresh);KeyguardManager keyguard=getSystemService(KeyguardManager.class);PowerManager power=getSystemService(PowerManager.class);if(!enabled()||homeVisible||(keyguard!=null&&keyguard.isKeyguardLocked())||(power!=null&&!power.isInteractive())){remove();return;}boolean music=p.getBoolean("island_media",true)&&playing(media);boolean charge=p.getBoolean("island_charge",true)&&charging&&SystemClock.elapsedRealtime()<chargeUntil;
         if(!music&&!charge&&!(expanded&&media!=null)){remove();return;}create();if(panel==null)return;
         String s="Музыка";if(music||expanded){try{MediaMetadata m=media==null?null:media.getMetadata();if(m!=null){String n=m.getString(MediaMetadata.METADATA_KEY_TITLE);if(n!=null&&!n.isEmpty())s=n;}}catch(RuntimeException ignored){}}
         title.setText(charge?"⚡  "+(level<0?"Зарядка":level+"%"):"♫  "+s);buttons.setVisibility(expanded&&media!=null?View.VISIBLE:View.GONE);play.setText(playing(media)?"Ⅱ":"▶");
